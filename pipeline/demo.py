@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import tempfile
@@ -11,12 +12,16 @@ from scoring.registry import Registry
 from scoring.store import Store
 
 
-def demo(output):
+def demo(output, sample=False):
     if os.getenv("STORE_BUCKET"):
         raise RuntimeError("Демонстрация работает только локально")
-    output.mkdir(exist_ok=True, parents=True)
     base = split()[0].sample(n=3000, random_state=17).copy()
     base.insert(0, "ID", ["case" + str(i) for i in range(len(base))])
+    if sample:
+        Path("build").mkdir(exist_ok=True)
+        base.to_csv("build/example.csv", index=False, lineterminator="\n")
+        return
+    output.mkdir(exist_ok=True, parents=True)
     changed = base.copy()
     for col in COLUMNS[1:7]:
         changed[col] = (changed[col] + 2).clip(upper=8)
@@ -45,4 +50,6 @@ def demo(output):
 
 
 if __name__ == "__main__":
-    demo(Path("reports"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sample", action="store_true")
+    demo(Path("reports"), parser.parse_args().sample)

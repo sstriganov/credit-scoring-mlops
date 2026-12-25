@@ -1,4 +1,5 @@
-FROM python:3.12-slim-bookworm AS base
+FROM python:3.12-slim-trixie AS base
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 DO_NOT_TRACK=1 EVIDENTLY_DO_NOT_TRACK=1
 WORKDIR /app
 
@@ -15,8 +16,9 @@ COPY data data
 COPY scoring scoring
 COPY pipeline pipeline
 COPY models models
-RUN mkdir runtime && chown -R 10001:10001 /app
-ENV HOME=/tmp
+RUN useradd --uid 10001 --user-group --create-home --shell /usr/sbin/nologin trainer \
+    && mkdir runtime && chown -R trainer:trainer /app
+ENV HOME=/home/trainer
 USER 10001:10001
 CMD ["dvc", "repro"]
 

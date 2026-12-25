@@ -83,3 +83,7 @@ output "bucket" {
 output "sa_id" {
   value = yandex_iam_service_account.client.id
 }
+
+output "key_id" {
+  value = yandex_kms_symmetric_key.objects.id
+}

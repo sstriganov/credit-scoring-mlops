@@ -63,7 +63,8 @@ jobs:
           python scripts/init_env.py
           docker compose -p scoring up --no-build -d backend frontend
           python scripts/smoke.py
-          curl -fsS http://127.0.0.1:8000/metrics | grep -q scoring_predictions_total
+          curl -fsS http://127.0.0.1:8000/metrics -o "$RUNNER_TEMP/metrics.txt"
+          grep -q scoring_predictions_total "$RUNNER_TEMP/metrics.txt"
       - name: Container logs
         if: failure()
         run: docker compose -p scoring logs --tail 40 || true
@@ -77,6 +78,14 @@ jobs:
         run: |
           docker build -t scoring-airflow -f airflow/Dockerfile .
           docker run --rm --entrypoint python scoring-airflow /opt/airflow/dags/check.py
+          docker run --rm --tmpfs /opt/scoring/build:rw,mode=1777 --entrypoint bash -e STORE_DIR=/tmp/feedback -e AIRFLOW__CORE__LOAD_EXAMPLES=false scoring-airflow -ec '
+            cd /opt/scoring
+            /opt/training/bin/python -m pipeline.demo --sample
+            /opt/training/bin/python -m pipeline.jobs load --csv build/example.csv
+            airflow db migrate
+            airflow dags test credit_retraining 2026-01-03
+            test -s /tmp/feedback/local/registry/last_training.json
+          '
 
   infrastructure:
     runs-on: ubuntu-latest
@@ -156,8 +165,8 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker load -i "$RUNNER_TEMP/images.tar.gz"
           for target in backend frontend; do
-            docker tag scoring-$target "$REGISTRY/$target:$GITHUB_SHA"
-            docker push "$REGISTRY/$target:$GITHUB_SHA"
+            docker tag scoring-$target "${REGISTRY,,}/$target:$GITHUB_SHA"
+            docker push "${REGISTRY,,}/$target:$GITHUB_SHA"
           done
 
   staging:
