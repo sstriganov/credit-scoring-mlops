@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scoring-settings
+data:
+  STORE_BUCKET: {{ .Values.bucket | quote }}
+  STORE_PREFIX: {{ .Values.prefix | quote }}
+  AWS_ENDPOINT_URL: "https://storage.yandexcloud.net"
+  AWS_DEFAULT_REGION: "ru-central1"
+  AB_PERCENT: {{ .Values.abPercent | quote }}
+  SHADOW: {{ .Values.shadow | quote }}
+  REFRESH_SECONDS: "60"

@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scoring-log-alerts
+  namespace: monitoring
+data:
+  scoring.yaml: |
+    groups:
+      - name: scoring.logs
+        interval: 30s
+        rules:
+          - alert: ScoringLogErrors
+            expr: |
+              sum by (namespace) (
+                count_over_time(
+                  {app="backend",namespace=~"scoring-(staging|production)"}
+                  | json level="level"
+                  | __error__=""
+                  | level=~"ERROR|CRITICAL"
+                  [5m]
+                )
+              ) >= 5
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: 'В {{ $labels.namespace }} пять или более ошибок API за 5 минут'
+              runbook: docs/runbook.md#logs
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: monitoring-internal
+  namespace: monitoring
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [loki, alloy, prometheus, alertmanager, grafana]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

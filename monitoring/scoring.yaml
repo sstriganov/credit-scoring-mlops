@@ -1,0 +1,121 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: scoring
+  namespace: monitoring
+  labels:
+    release: metrics
+spec:
+  namespaceSelector:
+    matchNames: [scoring-production, scoring-staging]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+      app.kubernetes.io/part-of: credit-scoring
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 5s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: scoring
+  namespace: monitoring
+  labels:
+    release: metrics
+spec:
+  groups:
+    - name: scoring.api
+      rules:
+        - alert: ScoringUnavailable
+          expr: |
+            max by (namespace) (up{namespace=~"scoring-(staging|production)",service="backend"}) == 0
+            or absent(up{namespace="scoring-production",service="backend"})
+            or absent(up{namespace="scoring-staging",service="backend"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'Нет доступных точек сбора метрик API в {{ $labels.namespace }}'
+            runbook: docs/runbook.md#api
+        - alert: ScoringErrors
+          expr: |
+            (
+              sum by (namespace) (rate(scoring_requests_total{status=~"5.."}[5m]))
+              / sum by (namespace) (rate(scoring_requests_total[5m]))
+            ) > 0.02
+            and sum by (namespace) (increase(scoring_requests_total[5m])) >= 50
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'Доля ответов 5xx в {{ $labels.namespace }} выше 2%'
+            runbook: docs/runbook.md#api
+        - alert: ScoringSlow
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, namespace) (rate(scoring_request_duration_seconds_bucket[5m]))
+            ) > 0.5
+            and sum by (namespace) (increase(scoring_requests_total[5m])) >= 50
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'В {{ $labels.namespace }} p95 выше 500 мс'
+            runbook: docs/runbook.md#api
+        - alert: ScoringRestarts
+          expr: |
+            sum by (namespace, pod) (
+              increase(kube_pod_container_status_restarts_total{
+                namespace=~"scoring-(staging|production)",pod=~"(backend|frontend)-.+"
+              }[10m])
+            ) >= 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'В {{ $labels.namespace }} под {{ $labels.pod }} перезапускается'
+            runbook: docs/runbook.md#resources
+    - name: scoring.quality
+      rules:
+        - alert: ScoringDataDrift
+          expr: max by (namespace) (scoring_drift_share) >= 0.3
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'В {{ $labels.namespace }} распределение изменилось минимум у 30% признаков'
+            runbook: docs/runbook.md#drift
+        - alert: ScoringConceptDrift
+          expr: max by (namespace) (scoring_concept_drift) == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'В {{ $labels.namespace }} обнаружен концептуальный дрейф'
+            runbook: docs/runbook.md#drift
+        - alert: ScoringQualityLoss
+          expr: |
+            max by (namespace, variant) (
+              (scoring_auc_drop >= 0.05) and (scoring_labeled_rows >= 100)
+            )
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'В {{ $labels.namespace }} ROC AUC варианта {{ $labels.variant }} снизилась минимум на 0,05'
+            runbook: docs/runbook.md#drift
+        - alert: ScoringReportMissing
+          expr: |
+            time() - max by (namespace) (scoring_monitor_timestamp_seconds) > 93600
+            or
+            (max by (namespace) (up{namespace=~"scoring-(staging|production)",service="backend"}) == 1
+            unless max by (namespace) (scoring_monitor_timestamp_seconds))
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'В {{ $labels.namespace }} нет свежего отчёта о качестве'
+            runbook: docs/runbook.md#report

@@ -1,0 +1,5 @@
+host: scoring.example.org
+prefix: production
+abPercent: 20
+minReplicas: 2
+maxReplicas: 8

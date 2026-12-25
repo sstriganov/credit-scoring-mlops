@@ -1,0 +1,29 @@
+registry: ghcr.io/sstriganov/credit-scoring-mlops
+tag: local
+pullSecret: ""
+secretName: scoring-credentials
+host: scoring.example.org
+tlsSecret: scoring-tls
+ingressClass: traefik
+traefikNamespace: ingress
+abPercent: 20
+shadow: true
+bucket: ""
+prefix: production
+minReplicas: 2
+maxReplicas: 8
+components:
+  backend:
+    port: 8000
+    ready: /ready
+    live: /health
+    uid: 10001
+    requests: {cpu: 250m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  frontend:
+    port: 8080
+    ready: /healthz
+    live: /healthz
+    uid: 101
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 128Mi}

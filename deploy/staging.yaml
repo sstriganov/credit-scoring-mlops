@@ -1,0 +1,5 @@
+host: stage.scoring.example.org
+prefix: staging
+abPercent: 50
+minReplicas: 2
+maxReplicas: 4
