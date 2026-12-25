@@ -1,0 +1,26 @@
+name: Развёртывание и мониторинг
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  rollout:
+    runs-on: [self-hosted, linux, scoring-deploy]
+    environment: ${{ inputs.target }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Deploy, check endpoints and verify Prometheus
+        env:
+          TARGET: ${{ inputs.target }}
+          INGRESS_HOST: ${{ vars.INGRESS_HOST }}
+          STORE_BUCKET: ${{ vars.STORE_BUCKET }}
+          PULL_SECRET: ${{ vars.PULL_SECRET }}
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+        run: bash deploy/release.sh

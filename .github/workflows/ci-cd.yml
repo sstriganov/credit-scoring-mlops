@@ -1,0 +1,175 @@
+name: Проверка и доставка скоринга
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+concurrency:
+  group: scoring-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository }}
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  DO_NOT_TRACK: "1"
+  EVIDENTLY_DO_NOT_TRACK: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build backend and frontend
+        run: |
+          docker build -t scoring-backend .
+          docker build -t scoring-frontend frontend
+          docker save scoring-backend scoring-frontend | gzip -1 > "$RUNNER_TEMP/images.tar.gz"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: images
+          path: ${{ runner.temp }}/images.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test model, API and monitoring
+        run: |
+          python -m pip install uv
+          uv pip install --system -r requirements-dev.txt
+          ruff check scoring pipeline tests scripts airflow/dags
+          python -m pytest
+          python -m pipeline.validate
+          python -m pipeline.demo
+      - name: Reproduce training with the DVC image
+        run: |
+          docker build --target ml -t scoring-ml .
+          docker run --rm scoring-ml sh -ec 'dvc repro && python -m pipeline.validate --models build/models'
+      - uses: actions/download-artifact@v7
+        with:
+          name: images
+          path: ${{ runner.temp }}
+      - name: Test the running web service
+        run: |
+          docker load -i "$RUNNER_TEMP/images.tar.gz"
+          python scripts/init_env.py
+          docker compose -p scoring up --no-build -d backend frontend
+          python scripts/smoke.py
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q scoring_predictions_total
+      - name: Container logs
+        if: failure()
+        run: docker compose -p scoring logs --tail 40 || true
+
+  scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check Airflow DAG and training environment
+        run: |
+          docker build -t scoring-airflow -f airflow/Dockerfile .
+          docker run --rm --entrypoint python scoring-airflow /opt/airflow/dags/check.py
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Validate resources and test both node profiles
+        run: |
+          terraform -chdir=infra/terraform fmt -recursive -check
+          for directory in infra/terraform/bootstrap infra/terraform; do
+            terraform -chdir="$directory" init -backend=false -input=false
+            terraform -chdir="$directory" validate
+          done
+          terraform -chdir=infra/terraform test
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.19.0
+      - name: Render both applications and the monitoring stack
+        run: |
+          helm lint deploy/chart
+          for profile in staging production; do
+            helm template scoring deploy/chart -f deploy/$profile.yaml --set bucket=example > /dev/null
+          done
+          bash monitoring/install.sh --render
+          bash -n deploy/release.sh
+
+  security:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: images
+          path: ${{ runner.temp }}
+      - name: Scan source and both images
+        run: |
+          docker load -i "$RUNNER_TEMP/images.tar.gz"
+          bash scripts/scan.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: vulnerability-reports
+          path: build/security/*.json
+          retention-days: 7
+
+  publish:
+    needs: [test, scheduler, infrastructure, security]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: images
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: vulnerability-reports
+          path: security
+      - name: Block release with fixable critical vulnerabilities
+        run: |
+          for target in backend frontend; do
+            jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "")!="")] | length == 0' "security/$target.json"
+          done
+      - name: Publish tested images by commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker load -i "$RUNNER_TEMP/images.tar.gz"
+          for target in backend frontend; do
+            docker tag scoring-$target "$REGISTRY/$target:$GITHUB_SHA"
+            docker push "$REGISTRY/$target:$GITHUB_SHA"
+          done
+
+  staging:
+    needs: publish
+    uses: ./.github/workflows/release.yml
+    with:
+      target: staging
+    secrets: inherit
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/release.yml
+    with:
+      target: production
+    secrets: inherit
