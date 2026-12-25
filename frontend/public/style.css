@@ -1,0 +1,215 @@
+:root {
+  color-scheme: light;
+  --ink: #142441;
+  --muted: #566984;
+  --line: #e0e6ef;
+  --blue: #115bd6;
+  --mint: #1baf98;
+  font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: #f3f6fb;
+}
+
+* { box-sizing: border-box }
+body, fieldset, h1, h2, h3, p, dl, dd { margin: 0 }
+.wrap { max-width: 1160px; width: 92%; margin-inline: auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar, .brand, .heading, .picker, .actions, button, .legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar { min-height: 72px; gap: 20px }
+.brand { font-size: 19px; font-weight: 700; letter-spacing: -.5px }
+.demo { padding-left: 20px; border-left: 1px solid #d5dfeb; color: var(--muted); font-size: 14px }
+#help { margin-left: auto }
+.heading { justify-content: space-between; margin: 32px 0 24px }
+h1 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.04em; line-height: 1.2 }
+h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.025em }
+h3 { font-size: 18px; font-weight: 600 }
+.picker { color: var(--muted); font-size: 14px }
+.picker select { width: 188px; font-size: 15px; font-weight: 600; margin: 0 }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.card, dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 3px 8px #18396505;
+}
+fieldset { padding: 0; border: 0; min-width: 0 }
+.params {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 20px 0 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+input, select, button {
+  font: inherit;
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+}
+select, button { cursor: pointer }
+input, select {
+  display: block;
+  border: 1px solid #cdd7e4;
+  height: 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  font-weight: 400;
+  font-size: 15px;
+}
+input[type=number] { appearance: textfield }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none }
+.params input { margin-top: 7px; height: 44px; font-size: 16px }
+input:hover, select:hover { border-color: #9babbe }
+:focus-visible { outline: 3px solid #8db9ff; outline-offset: 2px }
+input:focus, select:focus { outline: 3px solid #e1edff; outline-offset: 0; border-color: var(--blue) }
+:user-invalid { border-color: #c64040 }
+table {
+  width: calc(100% + 14px);
+  table-layout: fixed;
+  border-spacing: 7px 8px;
+  margin: 10px -7px 0;
+  font-size: 14px;
+  text-align: left;
+}
+th, td { padding: 0 }
+th:first-child { width: 18% }
+th:nth-child(2) { width: 26% }
+th { font-weight: 500 }
+thead { color: var(--muted); font-size: 13px }
+thead th:nth-child(n+3), td input { text-align: right }
+thead th:nth-child(n+3) { padding-right: 12px }
+.actions { margin-top: 18px; gap: 24px }
+button {
+  gap: 8px;
+  padding: 0;
+  border: none;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+button:disabled, button:disabled:hover { opacity: .7; cursor: wait }
+.primary { padding: 0 24px; min-height: 48px; color: white; background: var(--blue); gap: 14px }
+.primary:hover { background: #094bbb }
+.link { color: var(--muted); min-height: 40px }
+.link:hover { color: var(--blue) }
+
+aside { display: grid; gap: 20px; min-width: 0 }
+.score {
+  color: white;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, #203e69, #132946 78%);
+  border: none;
+  scroll-margin: 16px;
+}
+.score p { font-size: 14px; color: #c5d5ec; margin-top: 5px; text-wrap: balance }
+.gauge { position: relative; margin: 18px auto 16px; max-width: 240px }
+.gauge svg { width: 100%; display: block }
+#arc { visibility: hidden }
+[data-state=high] #arc, [data-state=low] #arc { visibility: visible }
+[data-state=high] #arc, [data-state=high] h3 { color: #ffc071 }
+[data-state=low] #arc, [data-state=low] h3 { color: #5de4c8 }
+[data-state=error] h3 { color: #ffb09c }
+#value {
+  position: absolute;
+  inset: auto 0 13%;
+  font-size: clamp(32px, 3.2vw, 40px);
+  letter-spacing: -.04em;
+}
+.scale { display: flex; justify-content: space-between; font-size: 12px; color: #c5d5ec }
+#metadata:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  padding-top: 14px;
+  margin-top: 18px;
+  border-top: 1px solid #ffffff30;
+  overflow-wrap: anywhere;
+}
+dt { color: #c5d5ec; font-size: 12px }
+dd { margin-top: 2px; font-weight: 600; font-size: 14px }
+.legend { margin: 14px 0; font-size: 13px; color: var(--muted); gap: 16px }
+.legend span:last-child { margin-left: auto }
+.legend span:not(:last-child)::before {
+  display: inline-block;
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--blue);
+}
+.legend span:nth-child(2)::before { background: var(--mint) }
+#plot { display: block; width: 100%; font-size: 11px; fill: var(--muted) }
+.bill { fill: var(--blue) }
+.paid { fill: var(--mint) }
+footer { color: var(--muted); font-size: 13px; margin: 24px 0 36px }
+dialog { max-width: min(520px, 92vw); max-height: 90vh; color: var(--ink) }
+dialog::backdrop { background: #0a1c3c80 }
+dialog p { margin: 14px 0; font-size: 15px; line-height: 1.55 }
+dialog button { margin-top: 20px }
+
+@media (max-width: 1040px) {
+  .card { padding: 22px }
+  .layout { gap: 16px }
+  input, select { padding: 0 8px }
+}
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr) }
+  aside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+  .chart { display: flex; flex-direction: column; justify-content: center }
+  .demo { display: none }
+}
+@media (max-width: 680px) {
+  .bar, .brand { gap: 8px }
+  .bar { min-height: 60px }
+  .brand { font-size: 16px }
+  .brand svg { width: 28px }
+  #help { gap: 4px; font-size: 13px }
+  .heading { align-items: start; flex-direction: column; margin: 20px 0 16px }
+  .picker { width: 100%; justify-content: space-between }
+  aside { grid-template-columns: minmax(0, 1fr) }
+  .card { padding: 20px 16px; border-radius: 16px }
+  h2 { font-size: 18px }
+  .params { gap: 12px; padding: 16px 0 20px; margin-bottom: 20px }
+  .params label { display: flex; flex-direction: column; justify-content: flex-end }
+  table { width: calc(100% + 8px); margin-inline: -4px; border-spacing: 4px 8px; font-size: 12px }
+  th:first-child { width: 20% }
+  thead { font-size: 11px }
+  thead th:nth-child(n+3) { padding-right: 1px }
+  td input, td select { padding: 0 3px; font-size: 13px }
+  .actions { justify-content: space-between; gap: 8px }
+  .primary { padding: 0 16px; gap: 8px }
+}
+@media (max-width: 420px) {
+  .wrap { width: 96% }
+  header .wrap, .heading, footer { padding-inline: 8px }
+  #help svg { display: none }
+  form.card { padding-inline: 10px }
+  .params { grid-template-columns: minmax(0, 1fr) }
+  .params label { display: block }
+  th:first-child { width: 19%; font-size: 11px }
+  td input, td select { font-size: 12px; padding: 0 1px }
+  thead { font-size: 10px }
+}
+@media (max-width: 355px) {
+  .brand { font-size: 14px }
+  .primary svg { display: none }
+  th:first-child { width: 20% }
+  td input, td select, th:first-child { font-size: 11px }
+}

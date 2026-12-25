@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оценка заявки | Кредитный скоринг</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#115bd6"/>
+          <path d="M9 25v-6m9 6V14m9 11V9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        Кредитный скоринг
+      </div>
+      <span class="demo">Учебный стенд</span>
+      <button type="button" class="link" id="help">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.3A4 4 0 0 0 12 14m0 2.5v.1"/>
+        </svg>
+        Как заполнить
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Оценка заявки</h1>
+      <label class="picker">Пример
+        <select id="example">
+          <option value="late">С просрочкой</option>
+          <option value="regular">Без просрочек</option>
+          <option value="custom" disabled>Свои данные</option>
+        </select>
+      </label>
+    </div>
+    <div class="layout">
+      <form class="card" id="application" autocomplete="off">
+        <fieldset id="fields">
+          <h2>Данные карты</h2>
+          <div class="params">
+            <label>Код клиента
+              <input name="client_id" required maxlength="64" pattern="[A-Za-z0-9_\-]+" spellcheck="false"
+                title="Латинские буквы, цифры, дефис или подчёркивание" placeholder="demo-001">
+            </label>
+            <label>Кредитный лимит, NT$
+              <input name="limit_bal" type="number" inputmode="numeric" min="1" max="10000000" required>
+            </label>
+          </div>
+          <h2>История платежей</h2>
+          <table>
+            <thead>
+              <tr><th>Месяц</th><th>Статус</th><th>Счёт, NT$</th><th>Платёж, NT$</th></tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+          <div class="actions">
+            <button type="submit" class="primary">
+              <span id="submit-label">Рассчитать риск</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg>
+            </button>
+            <button type="button" class="link" id="clear">Очистить</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside>
+        <section class="card score" id="result" aria-live="polite" aria-atomic="true" tabindex="-1">
+          <h2>Вероятность дефолта</h2>
+          <p>В следующем месяце</p>
+          <div class="gauge">
+            <svg viewBox="0 0 280 150" aria-hidden="true">
+              <path d="M16 134a124 124 0 0 1 248 0" fill="none" stroke="#405270" stroke-width="17" stroke-linecap="round"/>
+              <path id="arc" d="M16 134a124 124 0 0 1 248 0" fill="none" pathLength="100"
+                    stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-dasharray="0 101"/>
+              <path id="marker" d="M2 134h28" stroke="white" stroke-width="3" stroke-linecap="round" visibility="hidden"/>
+            </svg>
+            <strong id="value">···</strong>
+            <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          </div>
+          <h3 id="status">Ожидает расчёта</h3>
+          <p id="message">Проверьте данные и нажмите «Рассчитать риск».</p>
+          <dl id="metadata" hidden>
+            <div><dt>Порог</dt><dd id="threshold"></dd></div>
+            <div><dt>Модель</dt><dd id="version"></dd></div>
+            <div><dt>Группа</dt><dd id="variant"></dd></div>
+          </dl>
+        </section>
+        <section class="card chart">
+          <h2>Динамика за полгода</h2>
+          <div class="legend"><span>Счёт</span><span>Платёж</span><span>NT$</span></div>
+          <svg id="plot" viewBox="0 0 328 130" role="img" aria-label="Суммы из таблицы в хронологическом порядке"></svg>
+        </section>
+      </aside>
+    </div>
+    <footer>Учебная модель на данных UCI. Результат нельзя использовать для выдачи кредита.</footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Как заполнить заявку</h2>
+    <p>Выберите готовый пример или введите свои тестовые данные. Для кода клиента используйте до 64 латинских букв, цифры, дефис и подчёркивание. Не указывайте имя или номер карты.</p>
+    <p>Введите суммы целыми числами в новых тайваньских долларах (NT$). Укажите кредитный лимит от 1 до 10 000 000.</p>
+    <p>Порядок строк соответствует выборке UCI за 2005 год. Сверху указан самый свежий месяц. Счёт может быть отрицательным при переплате. Платёж не может быть меньше нуля.</p>
+    <p>В колонке «Статус» укажите срок просрочки в месяцах. Код −1 означает своевременную оплату. Специальные коды 0 и −2 перенесите из исходных данных без пересчёта.</p>
+    <p>Белая отметка на шкале показывает порог модели. Если вероятность достигает этого порога, заявка требует дополнительной проверки.</p>
+    <button class="primary" id="close" type="button">Понятно</button>
+  </dialog>
+</body>
+</html>

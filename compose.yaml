@@ -1,0 +1,56 @@
+services:
+  backend:
+    build: .
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+      AB_PERCENT: ${AB_PERCENT:-20}
+      SHADOW: "true"
+      STORE_DIR: /app/runtime
+      REFRESH_SECONDS: "15"
+    volumes:
+      - ./runtime:/app/runtime:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  frontend:
+    build: ./frontend
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  ml:
+    profiles: [training]
+    build:
+      context: .
+      target: ml
+    volumes:
+      - ./runtime:/app/runtime
+      - ./build:/app/build
+    environment:
+      AB_PERCENT: ${AB_PERCENT:-20}
+  airflow:
+    profiles: [scheduler]
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AB_PERCENT: ${AB_PERCENT:-20}
+      STORE_DIR: /opt/scoring/runtime
+    volumes:
+      - ./runtime:/opt/scoring/runtime
+    ports:
+      - "127.0.0.1:8081:8080"
+    command: standalone
