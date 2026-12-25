@@ -1,0 +1,14 @@
+{
+  "snapshot": "d3ec292e00ed78ac9198a4a10edb85bc5a1419c362dbde1db3a4593710186329",
+  "reasons": [
+    "monthly",
+    "new_batch"
+  ],
+  "version": "mlp-b-e5c1f8985b",
+  "rows": 24000,
+  "reference_auc": 0.7847155961173461,
+  "candidate_auc": 0.7762377635542169,
+  "action": "publish_B",
+  "active_B": "mlp-b-e5c1f8985b",
+  "second_call": "skip"
+}

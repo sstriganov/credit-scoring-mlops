@@ -1,0 +1,75 @@
+{
+  "snapshot": "d3ec292e00ed78ac9198a4a10edb85bc5a1419c362dbde1db3a4593710186329",
+  "rows": 3000,
+  "labeled": 3000,
+  "ab_percent": 20,
+  "drift_share": 0.0,
+  "shifted_columns": 0,
+  "concept_drift": false,
+  "bands": [
+    {
+      "range": [
+        0,
+        0.15
+      ],
+      "n": 1575,
+      "delta": -0.012402985560229538,
+      "detected": false
+    },
+    {
+      "range": [
+        0.15,
+        0.3
+      ],
+      "n": 740,
+      "delta": -0.0257742275482942,
+      "detected": false
+    },
+    {
+      "range": [
+        0.3,
+        0.5
+      ],
+      "n": 311,
+      "delta": 0.04737674424975834,
+      "detected": false
+    },
+    {
+      "range": [
+        0.5,
+        0.7
+      ],
+      "n": 190,
+      "delta": -0.04756077938510063,
+      "detected": false
+    },
+    {
+      "range": [
+        0.7,
+        1.01
+      ],
+      "n": 184,
+      "delta": 0.004809075656606855,
+      "detected": false
+    }
+  ],
+  "variants": {
+    "A": {
+      "version": "mlp-a-9e67f653ef",
+      "served_cohort": 2393,
+      "labeled": 2393,
+      "auc": 0.8026332003592388,
+      "reference_auc": 0.7847155961173461,
+      "auc_drop": -0.017917604241892704
+    },
+    "B": {
+      "version": "mlp-b-ca9541e103",
+      "served_cohort": 607,
+      "labeled": 607,
+      "auc": 0.7929516230057847,
+      "reference_auc": 0.7795134949042747,
+      "auc_drop": -0.013438128101510016
+    }
+  },
+  "alerts": []
+}
