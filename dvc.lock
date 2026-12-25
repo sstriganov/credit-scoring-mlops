@@ -1,0 +1,69 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m pipeline.prepare
+    deps:
+    - path: data/credit.csv
+      hash: md5
+      md5: 940b416bb13a9b24bb5c9e1589284005
+      size: 2862995
+    - path: pipeline/data.py
+      hash: md5
+      md5: c506279f59813048ea7d16cd799fb39c
+      size: 1232
+    - path: pipeline/prepare.py
+      hash: md5
+      md5: d45f841925f7da400eaf5f415906afdc
+      size: 307
+    - path: scoring/features.py
+      hash: md5
+      md5: 3ea3d08601d0d4e5b8dfd1f3554c598f
+      size: 979
+    outs:
+    - path: build/split
+      hash: md5
+      md5: c708d8598ca9a34170e6b2a8157fd112.dir
+      size: 3208658
+      nfiles: 3
+  train:
+    cmd: python -m pipeline.train --out build/models --prepared build/split
+    deps:
+    - path: build/split
+      hash: md5
+      md5: c708d8598ca9a34170e6b2a8157fd112.dir
+      size: 3208658
+      nfiles: 3
+    - path: pipeline/convert.py
+      hash: md5
+      md5: 86042d681736e32c203bc59207ebcd39
+      size: 1640
+    - path: pipeline/network.py
+      hash: md5
+      md5: ea0537dfe6089afdaf6979ba01952245
+      size: 1211
+    - path: pipeline/train.py
+      hash: md5
+      md5: 02bb9439b518624b32f8ba30ddab5d6a
+      size: 1931
+    - path: pipeline/validate.py
+      hash: md5
+      md5: 2f7eed29e59ff7084eb6be1b046eb5f3
+      size: 2545
+    - path: requirements-ml.txt
+      hash: md5
+      md5: 5fdf1079f23021ef23e1f672109b54f6
+      size: 122
+    - path: scoring/engine.py
+      hash: md5
+      md5: e5237c280f3333a16c4bca5fe5e61a2e
+      size: 1773
+    - path: scoring/features.py
+      hash: md5
+      md5: 3ea3d08601d0d4e5b8dfd1f3554c598f
+      size: 979
+    outs:
+    - path: build/models
+      hash: md5
+      md5: f3a9c66069b68cadf37765236eaa3d29.dir
+      size: 114046
+      nfiles: 8

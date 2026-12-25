@@ -1,0 +1,23 @@
+stages:
+  prepare:
+    cmd: python -m pipeline.prepare
+    deps:
+      - data/credit.csv
+      - scoring/features.py
+      - pipeline/data.py
+      - pipeline/prepare.py
+    outs:
+      - build/split
+  train:
+    cmd: python -m pipeline.train --out build/models --prepared build/split
+    deps:
+      - build/split
+      - pipeline/train.py
+      - pipeline/network.py
+      - pipeline/convert.py
+      - pipeline/validate.py
+      - scoring/engine.py
+      - scoring/features.py
+      - requirements-ml.txt
+    outs:
+      - build/models

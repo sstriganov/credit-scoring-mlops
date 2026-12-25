@@ -1,0 +1,5 @@
+-r requirements-ml.txt
+pytest==8.4.1
+httpx==0.28.1
+ruff==0.17.8
+pyyaml==6.0.5

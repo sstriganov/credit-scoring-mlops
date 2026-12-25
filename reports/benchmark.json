@@ -1,0 +1,181 @@
+{
+  "system": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
+    "runtime": "1.23.0",
+    "numpy": "2.2.6",
+    "intra_threads": 1,
+    "warmup": 30,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 617.42",
+    "gpu_nodes": [
+      "fused op (#10 '/MatMulAddFusion_token_0') + (#5)_kernel_time",
+      "fused op (#11 '/MatMulAddFusion_token_1') + (#8)_kernel_time",
+      "fused op (#9 '/MatMulAddFusion') + (#2)_kernel_time"
+    ]
+  },
+  "measurements": [
+    {
+      "engine": "numpy",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0148,
+      "p95_ms": 0.0185,
+      "rows_per_sec": 58292
+    },
+    {
+      "engine": "numpy",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0267,
+      "p95_ms": 0.032,
+      "rows_per_sec": 1095378
+    },
+    {
+      "engine": "numpy",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1494,
+      "p95_ms": 0.17821,
+      "rows_per_sec": 3218798
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.014,
+      "p95_ms": 0.0158,
+      "rows_per_sec": 65205
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 1,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0817,
+      "p95_ms": 0.14353,
+      "rows_per_sec": 45355
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0214,
+      "p95_ms": 0.038,
+      "rows_per_sec": 1314885
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 32,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.06925,
+      "p95_ms": 0.19291,
+      "rows_per_sec": 1548343
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1239,
+      "p95_ms": 0.13951,
+      "rows_per_sec": 3995547
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 512,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.1621,
+      "p95_ms": 0.26011,
+      "rows_per_sec": 11486366
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0198,
+      "p95_ms": 0.03725,
+      "rows_per_sec": 40501
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 1,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0643,
+      "p95_ms": 0.22434,
+      "rows_per_sec": 41994
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0288,
+      "p95_ms": 0.03691,
+      "rows_per_sec": 1036086
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 32,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0911,
+      "p95_ms": 0.2223,
+      "rows_per_sec": 1188193
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1331,
+      "p95_ms": 0.19572,
+      "rows_per_sec": 3542726
+    },
+    {
+      "engine": "cpu_int8",
+      "batch": 512,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.1731,
+      "p95_ms": 0.2808,
+      "rows_per_sec": 10696390
+    },
+    {
+      "engine": "dml_fp32",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1887,
+      "p95_ms": 0.36262,
+      "rows_per_sec": 4634
+    },
+    {
+      "engine": "dml_fp32",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.6753,
+      "p95_ms": 0.95606,
+      "rows_per_sec": 44061
+    },
+    {
+      "engine": "dml_fp32",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.7621,
+      "p95_ms": 1.14084,
+      "rows_per_sec": 618186
+    }
+  ]
+}

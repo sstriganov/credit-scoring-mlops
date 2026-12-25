@@ -1,0 +1,48 @@
+{
+  "threshold": 0.3,
+  "columns": [
+    "LIMIT_BAL",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "models": {
+    "A": {
+      "version": "mlp-a-9e67f653ef",
+      "sha256": "9e67f653ef53e203682ac2d72b084bf95a661aa08ff3f35cbdc9f1a34304f053",
+      "widths": [
+        96,
+        48
+      ],
+      "seed": 42,
+      "epochs": 21,
+      "auc": 0.7738514040558478
+    },
+    "B": {
+      "version": "mlp-b-ca9541e103",
+      "sha256": "ca9541e10386bf752449b23bd61d00552746ae8472a07577b9d8f6f912b00f66",
+      "widths": [
+        64,
+        32
+      ],
+      "seed": 128,
+      "epochs": 27,
+      "auc": 0.7709535175455982
+    }
+  }
+}
