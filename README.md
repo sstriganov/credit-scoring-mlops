@@ -4,7 +4,27 @@
 
 Сервис оценивает риск дефолта в следующем месяце по лимиту карты и истории платежей за полгода. Веб-форма и FastAPI работают с двумя версиями нейросети. Изменения входных данных и качества проверяет ежедневный процесс Airflow. После проверок новая модель может получать часть трафика в группе B.
 
-[Отчёт CPU/GPU и HTTP](reports/benchmark.md) · [Архитектура и переобучение](docs/architecture.md) · [Terraform](infra/terraform/README.md) · [Доставка](docs/ci-cd.md) · [Мониторинг](monitoring/README.md) · [Действия при инцидентах](docs/runbook.md)
+**Результаты на тестовой выборке.** При конвертации модели A в ONNX FP32 совпали все 6 000 решений. Медианное время одного запроса к модели на CPU снизилось с 0,0954 мс у scikit-learn до 0,0138 мс у ONNX Runtime. На локальном HTTP-стенде с восемью клиентами p95 составил 12,03 мс.
+
+[Скачать интерактивный отчёт](https://github.com/sstriganov/credit-scoring-mlops/raw/refs/heads/main/reports/demo.html) · [Открыть таблицы замеров](reports/benchmark.md) · [Проверить запуски GitHub Actions](https://github.com/sstriganov/credit-scoring-mlops/actions/workflows/ci-cd.yml)
+
+Сохраните файл demo.html и откройте его в браузере. Внутри есть графики, переключатель размера пакета, снимок работающего приложения и результаты проверки дрифта. Подключение к облаку для просмотра не требуется.
+
+## Состав проекта и подтверждение результатов
+
+| Этап | Реализация | Результат проверки |
+|---|---|---|
+| 1. Подготовка модели | [Обучение](pipeline/train.py), [конвертация](pipeline/convert.py), [валидация](pipeline/validate.py) | [Качество до и после INT8](models/quality.json), [sklearn и ONNX](reports/sklearn_cpu.json), [CPU и GPU](reports/benchmark.json) |
+| 2. Облако | [Terraform для Yandex Cloud](infra/terraform/README.md), [модули](infra/terraform/modules) | [Пять тестов конфигурации](infra/terraform/tests) с имитацией провайдера |
+| 3. Контейнеры и оркестрация | [Docker Compose](compose.yaml), [манифесты Helm](deploy/chart/templates) | [Проверка работающего сервиса](scripts/smoke.py), [нагрузка HTTP](reports/http.json) |
+| 4. CI/CD | [GitHub Actions](.github/workflows/ci-cd.yml), [доставка и откат](deploy/release.sh) | [Проверяемые шаги и условия запуска](docs/ci-cd.md) |
+| 5. Наблюдаемость | [Prometheus, Loki и Grafana](monitoring/README.md) | [Три панели Grafana](monitoring/dashboards), [инструкции по девяти алертам](docs/runbook.md) |
+| 6. Дрифт и A/B | [Evidently](pipeline/monitor.py), [выбор модели](scoring/registry.py) | [Контроль](reports/control.json), [искусственный сдвиг](reports/shift.json) |
+| 7. Переобучение | [DAG Airflow](airflow/dags/credit.py), [правила обновления](pipeline/jobs.py) | [Проверка новой версии B и повторного запуска](reports/retraining.json) |
+
+[Архитектура и поток данных](docs/architecture.md) · [Данные и лицензия](data/README.md) · [Инструкция для Kubernetes](deploy/README.md)
+
+Проверки GitHub Actions включают контейнерные тесты, воспроизведение DVC, выполнение DAG Airflow, проверку инфраструктурного кода и сканирование Trivy. Облачные задания publish, staging и production по умолчанию отключены. Облачный кластер для замеров не создавался.
 
 ![Пример расчёта на данных UCI](reports/interface.png)
 
@@ -36,7 +56,7 @@ python scripts/smoke.py
 docker compose ps
 ```
 
-Скрипт создаёт локальный `.env` со случайным ключом и рабочие каталоги. Веб-приложение доступно на [порту 8080](http://127.0.0.1:8080), Swagger на [порту 8000](http://127.0.0.1:8000/docs). Nginx добавляет служебный заголовок X-API-Key при проксировании. На стороне браузера ключ не хранится. Для прямого обращения к API передайте ключ из окружения в этом заголовке. Остановка стенда выполняется командой `docker compose --profile scheduler down`.
+Скрипт создаёт локальный `.env` со случайным ключом и рабочие каталоги. В Linux запускайте его без sudo. Скрипт задаёт единый UID для обмена файлами между контейнерами и хостом. Веб-приложение доступно на [порту 8080](http://127.0.0.1:8080), Swagger на [порту 8000](http://127.0.0.1:8000/docs). Nginx добавляет служебный заголовок X-API-Key при проксировании. На стороне браузера ключ не хранится. Для прямого обращения к API передайте ключ из окружения в этом заголовке. Остановка стенда выполняется командой `docker compose --profile scheduler down`.
 
 | URL на backend | Назначение |
 |---|---|

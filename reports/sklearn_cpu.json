@@ -1,0 +1,132 @@
+{
+  "system": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "sklearn": "1.6.1",
+    "runtime": "1.23.0",
+    "provider": "CPUExecutionProvider",
+    "intra_threads": 1,
+    "warmup": 30
+  },
+  "validation": {
+    "version": "mlp-a-9e67f653ef",
+    "seed": 42,
+    "weights_identical": true,
+    "test_rows": 6000,
+    "max_error": 1.1920928955078125e-07,
+    "threshold": 0.3,
+    "changed": 0
+  },
+  "measurements": [
+    {
+      "engine": "sklearn",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0954,
+      "p95_ms": 0.1055,
+      "rows_per_sec": 10127
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 1,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0138,
+      "p95_ms": 0.01531,
+      "rows_per_sec": 67591
+    },
+    {
+      "engine": "sklearn",
+      "batch": 1,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0953,
+      "p95_ms": 0.1332,
+      "rows_per_sec": 9813
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 1,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0887,
+      "p95_ms": 0.16101,
+      "rows_per_sec": 39056
+    },
+    {
+      "engine": "sklearn",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1112,
+      "p95_ms": 0.1211,
+      "rows_per_sec": 281684
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 32,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.0208,
+      "p95_ms": 0.0217,
+      "rows_per_sec": 1474541
+    },
+    {
+      "engine": "sklearn",
+      "batch": 32,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.67675,
+      "p95_ms": 1.37691,
+      "rows_per_sec": 169258
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 32,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.0686,
+      "p95_ms": 0.18282,
+      "rows_per_sec": 1608509
+    },
+    {
+      "engine": "sklearn",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.2369,
+      "p95_ms": 0.25243,
+      "rows_per_sec": 2122732
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 512,
+      "workers": 1,
+      "calls": 1500,
+      "p50_ms": 0.1223,
+      "p95_ms": 0.1342,
+      "rows_per_sec": 4103570
+    },
+    {
+      "engine": "sklearn",
+      "batch": 512,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.94065,
+      "p95_ms": 1.43121,
+      "rows_per_sec": 2080735
+    },
+    {
+      "engine": "cpu_fp32",
+      "batch": 512,
+      "workers": 4,
+      "calls": 6000,
+      "p50_ms": 0.1593,
+      "p95_ms": 0.23211,
+      "rows_per_sec": 12045552
+    }
+  ]
+}
