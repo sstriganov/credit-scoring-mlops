@@ -16,10 +16,12 @@ COPY data data
 COPY scoring scoring
 COPY pipeline pipeline
 COPY models models
-RUN useradd --uid 10001 --user-group --create-home --shell /usr/sbin/nologin trainer \
+ARG TRAINER_UID=10001
+RUN test "$TRAINER_UID" -gt 0 \
+    && useradd --uid "$TRAINER_UID" --user-group --create-home --shell /usr/sbin/nologin trainer \
     && mkdir runtime && chown -R trainer:trainer /app
 ENV HOME=/home/trainer
-USER 10001:10001
+USER trainer:trainer
 CMD ["dvc", "repro"]
 
 FROM base AS runtime

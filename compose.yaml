@@ -1,6 +1,7 @@
 services:
   backend:
     build: .
+    user: "${SCORING_UID:-10001}:10001"
     environment:
       API_KEY: ${API_KEY:?Set API_KEY in .env}
       AB_PERCENT: ${AB_PERCENT:-20}
@@ -33,6 +34,8 @@ services:
     build:
       context: .
       target: ml
+      args:
+        TRAINER_UID: ${SCORING_UID:-10001}
     volumes:
       - ./runtime:/app/runtime
       - ./build:/app/build
@@ -40,6 +43,7 @@ services:
       AB_PERCENT: ${AB_PERCENT:-20}
   airflow:
     profiles: [scheduler]
+    user: "${SCORING_UID:-10001}:0"
     build:
       context: .
       dockerfile: airflow/Dockerfile

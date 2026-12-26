@@ -70,22 +70,32 @@ jobs:
         run: docker compose -p scoring logs --tail 40 || true
 
   scheduler:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: images
+          path: ${{ runner.temp }}
       - name: Check Airflow DAG and training environment
         run: |
+          docker load -i "$RUNNER_TEMP/images.tar.gz"
+          python3 scripts/init_env.py
           docker build -t scoring-airflow -f airflow/Dockerfile .
           docker run --rm --entrypoint python scoring-airflow /opt/airflow/dags/check.py
-          docker run --rm --tmpfs /opt/scoring/build:rw,mode=1777 --entrypoint bash -e STORE_DIR=/tmp/feedback -e AIRFLOW__CORE__LOAD_EXAMPLES=false scoring-airflow -ec '
+      - name: Execute the DAG and read the resulting model from the API container
+        run: |
+          docker compose -p scoring run --rm --no-deps -v "$PWD/build:/opt/scoring/build" airflow bash -ec '
             cd /opt/scoring
             /opt/training/bin/python -m pipeline.demo --sample
             /opt/training/bin/python -m pipeline.jobs load --csv build/example.csv
             airflow db migrate
             airflow dags test credit_retraining 2026-01-03
-            test -s /tmp/feedback/local/registry/last_training.json
+            test -s runtime/local/registry/last_training.json
           '
+          docker compose -p scoring run --rm --no-deps backend python -m scoring.check_release
 
   infrastructure:
     runs-on: ubuntu-latest
